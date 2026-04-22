@@ -428,7 +428,9 @@ class KYCWorkflow(Workflow):
 
 
 # Workflow instance for deployment — referenced in pyproject.toml [tool.llamadeploy.workflows]
-workflow = KYCWorkflow()
+# timeout=600s: LlamaParse agentic extraction (3 docs in parallel) + Claude
+# cross-validation can realistically take 1–3 minutes. Default is 45s.
+workflow = KYCWorkflow(timeout=600)
 
 
 if __name__ == "__main__":

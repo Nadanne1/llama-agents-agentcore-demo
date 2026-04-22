@@ -145,13 +145,20 @@ Resources:
                   - ecr:BatchCheckLayerAvailability
                 Resource: "*"
 
-              # CloudWatch: Describe and create log groups
+              # CloudWatch: Describe log groups (broad)
               - Sid: CloudWatchLogGroups
                 Effect: Allow
                 Action:
                   - logs:DescribeLogGroups
-                  - logs:CreateLogGroup
                 Resource: arn:aws:logs:*:*:log-group:*
+
+              # CloudWatch: Create log groups and describe streams for AgentCore runtimes
+              - Sid: CloudWatchLogGroupManage
+                Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:DescribeLogStreams
+                Resource: arn:aws:logs:*:*:log-group:/aws/bedrock-agentcore/runtimes/*
 
               # CloudWatch: Write runtime log streams
               - Sid: CloudWatchLogStreams
@@ -162,6 +169,26 @@ Resources:
                 Resource:
                   - arn:aws:logs:*:*:log-group:/aws/bedrock-agentcore/*:log-stream:*
                   - arn:aws:logs:*:*:log-group:otel-rt-logs*:log-stream:*
+
+              # X-Ray: Trace export (required for ADOT observability)
+              - Sid: XRayTelemetry
+                Effect: Allow
+                Action:
+                  - xray:PutTraceSegments
+                  - xray:PutTelemetryRecords
+                  - xray:GetSamplingRules
+                  - xray:GetSamplingTargets
+                Resource: "*"
+
+              # CloudWatch: Publish runtime metrics
+              - Sid: CloudWatchMetrics
+                Effect: Allow
+                Action:
+                  - cloudwatch:PutMetricData
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    cloudwatch:namespace: bedrock-agentcore
 
               # S3: Log delivery
               - Sid: S3LogDelivery
